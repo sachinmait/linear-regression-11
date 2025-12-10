@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Regression ML Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Neo-Brutalism Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFF4E6; /* Light Orange Background */
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Archivo Black', sans-serif;
+        }
+        .neo-card {
+            border: 3px solid #000000;
+            transition: all 0.2s ease-in-out;
+            background-color: white;
+        }
+        .neo-button {
+            border: 3px solid #000000;
+            box-shadow: 4px 4px 0px #000000;
+            transition: all 0.2s ease-in-out;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .neo-button:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000000;
+        }
+        .neo-button:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #000000;
+        }
+        .neo-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Custom Inputs (Sliders) */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border: 3px solid black;
+            background: #F0C419;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 2px 2px 0px #000000;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #000;
+        }
+
+        /* Shadow Colors */
+        .shadow-purple { box-shadow: 6px 6px 0px #A855F7; }
+        .shadow-cyan { box-shadow: 6px 6px 0px #06B6D4; }
+        .shadow-lime { box-shadow: 6px 6px 0px #84CC16; }
+        .shadow-red { box-shadow: 6px 6px 0px #EF4444; }
+
+        .correct { background-color: #84CC16 !important; color: black !important; }
+        .incorrect { background-color: #EF4444 !important; color: white !important; }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8 text-black">
+    <div class="max-w-5xl mx-auto">
+
+        <!-- Header -->
+        <header class="neo-card bg-black p-6 flex flex-col md:flex-row justify-between items-center border-4 border-blue-500 mb-8" style="border-color: #3B82F6;">
+            <div>
+                <h1 class="text-3xl md:text-5xl text-white" style="text-shadow: 4px 4px 0px #A855F7;">LINEAR REGRESSION</h1>
+                <p class="text-white mt-2 font-mono text-sm md:text-base">Machine Learning 101: The Line of Best Fit</p>
+            </div>
+            <div class="mt-4 md:mt-0 bg-white border-2 border-black p-2 font-mono text-xs md:text-sm font-bold shadow-[4px_4px_0px_#FFF]">
+                y = mx + b
+            </div>
+        </header>
+
+        <!-- Intro Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- Concept Card -->
+            <section class="neo-card shadow-cyan p-6">
+                <h2 class="text-2xl mb-4">What is it?</h2>
+                <p class="mb-4 font-medium">
+                    Linear Regression is the "Hello World" of Machine Learning. It's a method to predict a target value (Y) based on an input value (X) by finding the straight line that best fits the data.
+                </p>
+                <div class="bg-cyan-100 p-3 border-2 border-black font-mono text-sm">
+                    <span class="font-bold">Goal:</span> Minimize the error between the line and the actual data points.
+                </div>
+            </section>
+
+            <!-- Equation Card -->
+            <section class="neo-card shadow-purple p-6">
+                <h2 class="text-2xl mb-4">The Math</h2>
+                <div class="text-3xl font-bold mb-4 text-center bg-purple-100 border-2 border-black py-4">
+                    y = <span class="text-blue-600">m</span>x + <span class="text-red-600">b</span>
+                </div>
+                <ul class="space-y-2 text-sm font-bold">
+                    <li><span class="text-blue-600">m (Slope/Weight):</span> How much Y changes when X increases.</li>
+                    <li><span class="text-red-600">b (Intercept/Bias):</span> The value of Y when X is zero.</li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- Interactive Lab Section -->
+        <section class="neo-card shadow-lime bg-white mb-10 p-6 border-black">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                <h2 class="text-3xl">LAB: Tune the Model</h2>
+                <div class="bg-black text-white px-4 py-2 font-mono font-bold mt-2 md:mt-0 border-2 border-transparent">
+                    Current Error (MSE): <span id="mse-display" class="text-red-400">0.00</span>
+                </div>
+            </div>
+            
+            <p class="mb-6 font-medium">
+                <b>Scenario:</b> We are predicting <b>Ice Cream Sales (Y)</b> based on <b>Temperature (X)</b>. 
+                Adjust the <span class="text-blue-600 font-bold">Slope (m)</span> and <span class="text-red-600 font-bold">Intercept (b)</span> sliders below until the line fits the dots and the Error is minimized!
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Graph Area -->
+                <div class="lg:col-span-2 bg-gray-50 border-2 border-black relative h-80 w-full" id="graph-container">
+                    <!-- SVG Graph will be injected here -->
+                    <svg id="regression-graph" width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="none">
+                        <!-- Grid lines -->
+                        <defs>
+                            <pattern id="grid" width="40" height="30" patternUnits="userSpaceOnUse">
+                                <path d="M 40 0 L 0 0 0 30" fill="none" stroke="#ddd" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#grid)" />
+                        
+                        <!-- Axes -->
+                        <line x1="20" y1="280" x2="380" y2="280" stroke="black" stroke-width="2" /> <!-- X Axis -->
+                        <line x1="20" y1="280" x2="20" y2="20" stroke="black" stroke-width="2" />   <!-- Y Axis -->
+                        
+                        <!-- Data Points (Static for this demo) -->
+                        <g id="data-points">
+                            <!-- Points scaled: X(0-10) -> (20-380), Y(0-100) -> (280-20) -->
+                            <!-- (2, 20) --> <circle cx="92" cy="228" r="6" fill="black" />
+                            <!-- (4, 45) --> <circle cx="164" cy="163" r="6" fill="black" />
+                            <!-- (5, 50) --> <circle cx="200" cy="150" r="6" fill="black" />
+                            <!-- (7, 75) --> <circle cx="272" cy="85" r="6" fill="black" />
+                            <!-- (8, 85) --> <circle cx="308" cy="59" r="6" fill="black" />
+                        </g>
+
+                        <!-- The Regression Line -->
+                        <line id="best-fit-line" x1="20" y1="280" x2="380" y2="280" stroke="#3B82F6" stroke-width="4" />
+                        
+                        <!-- Error Lines (Residuals) -->
+                        <g id="error-lines" stroke="red" stroke-width="1" stroke-dasharray="4,2"></g>
+                    </svg>
+                    
+                    <!-- Labels -->
+                    <div class="absolute bottom-2 right-4 font-mono text-xs font-bold">Temp (X)</div>
+                    <div class="absolute top-4 left-4 font-mono text-xs font-bold">Sales (Y)</div>
+                </div>
+
+                <!-- Controls Area -->
+                <div class="flex flex-col justify-center space-y-8 bg-yellow-50 p-6 border-2 border-black">
+                    
+                    <!-- Slope Control -->
+                    <div>
+                        <div class="flex justify-between mb-2 font-bold font-mono">
+                            <label for="slope-slider" class="text-blue-600">SLOPE (m)</label>
+                            <span id="slope-value">0</span>
+                        </div>
+                        <input type="range" id="slope-slider" min="-5" max="15" step="0.5" value="0">
+                        <p class="text-xs mt-1 text-gray-500">Controls steepness</p>
+                    </div>
+
+                    <!-- Intercept Control -->
+                    <div>
+                        <div class="flex justify-between mb-2 font-bold font-mono">
+                            <label for="intercept-slider" class="text-red-600">INTERCEPT (b)</label>
+                            <span id="intercept-value">0</span>
+                        </div>
+                        <input type="range" id="intercept-slider" min="0" max="100" step="1" value="0">
+                        <p class="text-xs mt-1 text-gray-500">Controls starting height</p>
+                    </div>
+
+                    <!-- Reset Button -->
+                    <button id="solve-btn" class="neo-button bg-green-400 py-3 mt-4 text-sm hover:bg-green-300">
+                        Auto-Solve (Cheat)
+                    </button>
+                    
+                    <div id="success-msg" class="hidden text-center font-bold text-green-600 bg-green-100 p-2 border-2 border-green-600">
+                        GREAT FIT!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section class="neo-card shadow-red bg-white p-6 border-black">
+            <h2 class="text-3xl mb-4">Linear Logic Quiz</h2>
+            <div id="quiz-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- JS will inject quiz -->
+            </div>
+        </section>
+
+        <footer class="mt-12 text-center font-mono text-sm opacity-60">
+            Linear Regression Interactive Lab • Decoding AI Book
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- DATA CONFIGURATION ---
+            // Data points: {x: temp, y: sales}
+            // x range: 0-10, y range: 0-100
+            const dataPoints = [
+                {x: 2, y: 20},
+                {x: 4, y: 45},
+                {x: 5, y: 50},
+                {x: 7, y: 75},
+                {x: 8, y: 85}
+            ];
+
+            // SVG Dimensions matching viewbox 0 0 400 300
+            // Margin: left 20, right 20, top 20, bottom 20
+            // Plot Area: x(20 to 380), y(280 to 20)
+            const width = 400;
+            const height = 300;
+            const padding = 20;
+            const plotWidth = width - (padding * 2);
+            const plotHeight = height - (padding * 2);
+
+            // Scale Helpers
+            const scaleX = (val) => padding + (val / 10) * plotWidth;
+            const scaleY = (val) => (height - padding) - (val / 100) * plotHeight;
+
+            // DOM Elements
+            const slopeSlider = document.getElementById('slope-slider');
+            const interceptSlider = document.getElementById('intercept-slider');
+            const slopeValDisplay = document.getElementById('slope-value');
+            const interceptValDisplay = document.getElementById('intercept-value');
+            const mseDisplay = document.getElementById('mse-display');
+            const lineEl = document.getElementById('best-fit-line');
+            const errorLinesGroup = document.getElementById('error-lines');
+            const solveBtn = document.getElementById('solve-btn');
+            const successMsg = document.getElementById('success-msg');
+
+            // --- UPDATE FUNCTION ---
+            function updateGraph() {
+                const m = parseFloat(slopeSlider.value);
+                const b = parseFloat(interceptSlider.value);
+
+                // Update text displays
+                slopeValDisplay.textContent = m;
+                interceptValDisplay.textContent = b;
+
+                // 1. Draw Line
+                // Start Point (x=0)
+                const y1_math = (m * 0) + b;
+                const svg_x1 = scaleX(0);
+                const svg_y1 = scaleY(y1_math);
+
+                // End Point (x=10)
+                const y2_math = (m * 10) + b;
+                const svg_x2 = scaleX(10);
+                const svg_y2 = scaleY(y2_math);
+
+                lineEl.setAttribute('x1', svg_x1);
+                lineEl.setAttribute('y1', svg_y1);
+                lineEl.setAttribute('x2', svg_x2);
+                lineEl.setAttribute('y2', svg_y2);
+
+                // 2. Calculate Residuals (MSE) & Draw Error Lines
+                let totalSquaredError = 0;
+                let errorLinesHTML = '';
+
+                dataPoints.forEach(point => {
+                    // Predicted Y
+                    const predY = (m * point.x) + b;
+                    
+                    // Error calculation
+                    const error = point.y - predY;
+                    totalSquaredError += (error * error);
+
+                    // Draw vertical error line from point to line
+                    // The line's Y at this specific X
+                    const lineYAtPoint = scaleY(predY);
+                    const pointYActual = scaleY(point.y);
+                    const pointX = scaleX(point.x);
+
+                    // Only draw line inside plot area roughly
+                    if(predY >= -20 && predY <= 120) {
+                        errorLinesHTML += `<line x1="${pointX}" y1="${pointYActual}" x2="${pointX}" y2="${lineYAtPoint}" />`;
+                    }
+                });
+
+                errorLinesGroup.innerHTML = errorLinesHTML;
+
+                const mse = Math.round(totalSquaredError / dataPoints.length);
+                mseDisplay.textContent = mse;
+
+                // Visual Feedback for "Good Fit" (Approx values: m=10.5, b=0)
+                // Let's say MSE < 20 is "Good"
+                if (mse < 20) {
+                    successMsg.classList.remove('hidden');
+                    mseDisplay.classList.remove('text-red-400');
+                    mseDisplay.classList.add('text-green-600');
+                } else {
+                    successMsg.classList.add('hidden');
+                    mseDisplay.classList.add('text-red-400');
+                    mseDisplay.classList.remove('text-green-600');
+                }
+            }
+
+            // --- AUTO SOLVE LOGIC ---
+            solveBtn.addEventListener('click', () => {
+                // Simple Linear Regression Formula to find optimal m and b
+                // n = 5
+                // sumX = 26, sumY = 275
+                // sumXY = 1815, sumXX = 162
+                // This is hardcoded for the specific points for animation effect
+                // Optimal is roughly y = 10.9x - 1.2
+                
+                slopeSlider.value = 10.5;
+                interceptSlider.value = 1;
+                updateGraph();
+            });
+
+            // Event Listeners
+            slopeSlider.addEventListener('input', updateGraph);
+            interceptSlider.addEventListener('input', updateGraph);
+
+            // Initial Draw
+            updateGraph();
+
+
+            // --- QUIZ LOGIC ---
+            const quizData = [
+                {
+                    q: "If the Slope (m) is negative, what does the line look like?",
+                    options: ["It goes UP from left to right", "It goes DOWN from left to right"],
+                    correct: 1
+                },
+                {
+                    q: "What does Linear Regression try to minimize?",
+                    options: ["The number of data points", "The distance between points and the line (Error)"],
+                    correct: 1
+                },
+                {
+                    q: "Can Linear Regression predict values outside the known data range?",
+                    options: ["Yes (Extrapolation)", "No, never"],
+                    correct: 0
+                },
+                {
+                    q: "If MSE (Mean Squared Error) is 0, what does it mean?",
+                    options: ["The model is perfect (fits every point)", "The model is broken"],
+                    correct: 0
+                }
+            ];
+
+            const quizContainer = document.getElementById('quiz-grid');
+
+            quizData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-gray-50 border-2 border-black p-4";
+                
+                let buttonsHTML = '';
+                item.options.forEach((opt, i) => {
+                    buttonsHTML += `<button class="quiz-btn neo-button bg-white w-full text-left p-2 mb-2 text-sm" data-idx="${i}">${opt}</button>`;
+                });
+
+                card.innerHTML = `
+                    <p class="font-bold mb-3">Q${index+1}: ${item.q}</p>
+                    ${buttonsHTML}
+                    <p class="feedback font-mono font-bold text-sm hidden mt-2"></p>
+                `;
+
+                // Logic
+                const btns = card.querySelectorAll('.quiz-btn');
+                const feedback = card.querySelector('.feedback');
+
+                btns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        btns.forEach(b => b.disabled = true); // Disable all
+                        const picked = parseInt(btn.dataset.idx);
+                        
+                        feedback.classList.remove('hidden');
+                        
+                        if(picked === item.correct) {
+                            btn.classList.add('correct');
+                            feedback.textContent = "CORRECT!";
+                            feedback.style.color = "#16a34a";
+                        } else {
+                            btn.classList.add('incorrect');
+                            feedback.textContent = "INCORRECT.";
+                            feedback.style.color = "#EF4444";
+                            btns[item.correct].classList.add('correct'); // Show right answer
+                        }
+                    });
+                });
+
+                quizContainer.appendChild(card);
+            });
+
+        });
+    </script>
+</body>
+</html>
